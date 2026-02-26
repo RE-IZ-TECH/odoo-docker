@@ -1,0 +1,42 @@
+version: '3.4'
+
+services:
+  odoo:
+    image: odoo18
+    # Esta opción se habilita cuando se requiere mantener corriendo el contenedor
+    # A pesar de que el servidor se reinicie, o suceda algún error. 
+    # restart: unless-stopped
+    container_name: odoo18
+    depends_on:
+      - db
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - "5678:5678"
+      - "80:8069"
+      - "8072:8072"
+    volumes:
+      - ./odoo:/odoo/
+      - Odoo18:/var/lib/odoo
+    command: [
+        "sh", 
+        "-c", 
+        "pip3 install debugpy -t /tmp && /entrypoint.sh python3 /tmp/debugpy --wait-for-client --listen 0.0.0.0:5678 /odoo/odoo/odoo-bin"
+      ]
+  db:
+    image: postgres:16
+    # restart: unless-stopped
+    container_name: odoo18_db
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=odoo
+    ports:
+      - "5432:5432"
+    volumes:
+      - Odoo18DB:/var/lib/postgresql/data
+
+volumes:
+  Odoo18:
+  Odoo18DB:
